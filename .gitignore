@@ -36,15 +36,22 @@ synth/results/*.json
 mutation/mutants/
 mutation/results/
 
+# Generated logs and coverage outputs
+*.log
+docs/logs/code_cov/
+docs/logs/cov_*.yaml
+docs/logs/*.dat
+
+# Xilinx / Vivado and local scratch notes
+.Xil/
+*.local.md
+RESUME_BULLETS.local.md
+audit_input/
+audit/
+
 # Editor and OS
 .DS_Store
 .idea/
 .vscode/
 *.swp
 *~
-
-# Re-audit input folder and leftover audit scratch (kept outside git)
-audit_input/
-audit/
-docs/logs/*.dat
-RESUME_BULLETS.local.md
