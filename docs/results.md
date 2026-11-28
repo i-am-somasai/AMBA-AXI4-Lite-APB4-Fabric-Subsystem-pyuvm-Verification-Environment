@@ -1,8 +1,8 @@
 # Verification & Implementation Results
 
 <!-- BEGIN:metrics:results_status_banner -->
-This document records **real, measured results** generated strictly from [`docs/metrics.json`](metrics.json) (no hand-typed constants).
-**Status:** R3 Release-Prep | **CI Status:** **PASS** ([run `45761725094`](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/runs/45761725094), commit `292e06555af2307be4811ef4d1b61a9629cb6816`, `3m 50s`: Covers check_no_synthetic_cov, check_bug_refs, check_docs_consistency, Verilator lint, L0 unit, L1 block, 3-seed Icarus regress, 17 sanity mutants, 10/10 formal, 24-mutant sampled mutation smoke, and artifact upload; SKY130 synthesis/STA, full 20-seed coverage, and the full 240-mutant run are local only). Raw tool logs are archived under [`docs/logs/`](logs/).
+This document records measured results generated directly from [`docs/metrics.json`](metrics.json).
+**CI Status:** **PASS** ([run `45761725094`](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/runs/45761725094), commit `292e06555af2307be4811ef4d1b61a9629cb6816`, `3m 50s`: Covers check_no_synthetic_cov, check_bug_refs, check_docs_consistency, Verilator lint, L0 unit, L1 block, 3-seed Icarus regress, 17 sanity mutants, 10/10 formal, 24-mutant sampled mutation smoke, and artifact upload; SKY130 synthesis/STA, full 20-seed coverage, and the full 240-mutant run are local only). Tool logs are archived under [`docs/logs/`](logs/).
 <!-- END:metrics:results_status_banner -->
 
 ---
@@ -14,12 +14,12 @@ This document records **real, measured results** generated strictly from [`docs/
 |---|---|---|---|
 | RTL Modules / Non-Blank Non-Comment Lines | **17 modules / 3,200 lines** | Section 17 | [`docs/metrics.json`](metrics.json) |
 | Test Definitions / XML Runs / Spec Map | **61 defs / 96 XML runs (96 PASS, 0 FAIL) / 40/40 PASS** | Section 9 | [`docs/test_map.csv`](test_map.csv), [`docs/vplan.md`](vplan.md) |
-| Random Transactions Executed | **200,000** (Verilator seeds `1..20`, 0 mismatches) + **200,000** (Icarus seeds `601..620`, 0 mismatches) | Section 9.1 (XB-13) | [`docs/logs/phase_c_cov_report.log`](logs/phase_c_cov_report.log), [`docs/logs/regression_20seeds.log`](logs/regression_20seeds.log) |
+| Random Transactions Executed | **200,000** (Verilator seeds `1..20`, 0 mismatches) + **200,000** (Icarus seeds `601..620`, 0 mismatches) | Section 9.1 (XB-13) | [`docs/logs/verilator_20seeds.log`](logs/verilator_20seeds.log), [`docs/logs/regression_20seeds.log`](logs/regression_20seeds.log) |
 | Functional Coverage | **100.00% (267/267 reachable)**, 36 waived, 24 merged YAMLs | Section 10 | [`docs/logs/func_cov.log`](logs/func_cov.log), [`docs/coverage_waivers.md`](coverage_waivers.md) |
 | Code Coverage (Verilator) | **Line 92.4% \| Branch 91.6% \| Expr 93.8% \| Toggle 76.2% \| FSM State 100.0%** | Section 10 | [`docs/logs/code_cov_summary.txt`](logs/code_cov_summary.txt) |
 | Formal Verification (SymbiYosys) | **10/10 suites PASS** (3 `k-induction (prove)`, 1 `PDR (prove)`, 1 `k-induction (prove) + BMC depth 20`, 5 `BMC depth 20..30`; 84 covers) | Section 11 | [`docs/logs/formal_suite.log`](logs/formal_suite.log) |
 | CDC Sweeps | **3 periods (25.0 ns, 10.3 ns, 6.0 ns) × 3 phases**; formal depth 25 / 30 | Section 9.1 (CD-01) | [`docs/logs/func_cov.log`](logs/func_cov.log) |
-| Mutation Testing (240 Frozen Mutants) | **Baseline 165/240 (68.75%) → Final 219/240 (91.25% raw / 98.21% conservative adj, 98.21% bounded-incl)**; Sanity Gate: **17/17 KILLED** | Section 12 | [`docs/mutation_report.md`](mutation_report.md), [`docs/logs/sanity.log`](logs/sanity.log) |
+| Mutation Testing (240 Frozen Mutants) | **Baseline 165/240 (68.75%) → Final 219/240 (91.25% raw / 98.21% conservative adj, 98.21% bounded-incl)**; Sanity Check: **17/17 KILLED** | Section 12 | [`docs/mutation_report.md`](mutation_report.md), [`docs/logs/sanity.log`](logs/sanity.log) |
 | Bugs Logged & Reference-Verified | **24 (`BUG-001`–`BUG-024`)** | Section 6 | [`docs/bugs.md`](bugs.md) |
 | Synthesis (SKY130, `RAM_DEPTH=64`) | **9,237 cells / 3,630 flops (2,048 RAM) / 138,086.19 µm²** | Section 13 | [`docs/logs/synth.log`](logs/synth.log) |
 | STA (100 MHz Target, OpenSTA) | **VIOLATED: WNS -18.60 ns / TNS -54046.39 ns / 34.97 MHz** (`62.89 MHz` datapath+I/O ref; `clk_slow` & hold MET) | Section 13 | [`docs/logs/sta.log`](logs/sta.log), [`docs/logs/fmax_sweep.log`](logs/fmax_sweep.log) |
@@ -139,9 +139,3 @@ This document records **real, measured results** generated strictly from [`docs/
   - Pre-Layout Bottleneck: Unbuffered reset net `rst_sys_n` driving `958` loads (`cap=3.46 pF`, `slew=29.27 ns`) violates reset recovery; `clk_sys` sync setup slack = `-15.48 ns`, `clk_slow` setup slack = **`+16.64 ns` (MET)**, min hold slack = **`+0.23 ns` (MET)**, `check_setup` unconstrained constant-1 endpoints = `5` (`DEC-011`).
   - Datapath + I/O Reference (`rst_sync` Q isolated in STA only): **WNS = `-5.89 ns`**, **TNS = `-16999.71 ns`**, achieved $F_{\max}$ = **`62.89 MHz` (`15.90 ns`)**; pure reg-to-reg worst slack = `-4.15 ns`.
 <!-- END:metrics:results_synth_sta_section -->
-
----
-
-## 7. Historical Archive (Superseded)
-
-Initial Phases 0–4 bring-up logs are archived under `docs/logs/phase0_gate.log` .. `docs/logs/phase4_gate.log` for historical traceability only and are superseded by the R2 remediation measurements reported above (`docs/FIX_REPORT_R2.md`).

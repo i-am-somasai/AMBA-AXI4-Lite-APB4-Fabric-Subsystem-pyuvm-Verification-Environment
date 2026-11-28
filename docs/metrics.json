@@ -168,7 +168,7 @@
   },
   "random_regression": {
     "verilator": {
-      "log": "docs/logs/phase_c_cov_report.log",
+      "log": "docs/logs/verilator_20seeds.log",
       "seeds": [
         1,
         2,
@@ -197,7 +197,7 @@
       "mismatches": 0
     },
     "icarus": {
-      "log": "docs/logs/phase_a_regress_20seeds.log",
+      "log": "docs/logs/regression_20seeds.log",
       "seeds": [
         604,
         603,
@@ -952,7 +952,7 @@
     "last_id": "BUG-024"
   },
   "synthesis": {
-    "log": "docs/logs/phase_e_synth.log",
+    "log": "docs/logs/synth.log",
     "total_cells": 9237,
     "flops": 3630,
     "flop_breakdown": {
@@ -967,8 +967,8 @@
     "sequential_area_pct": 74.78
   },
   "sta": {
-    "sta_log": "docs/logs/phase_e_sta.log",
-    "fmax_sweep_log": "docs/logs/phase_e_fmax_sweep.log",
+    "sta_log": "docs/logs/sta.log",
+    "fmax_sweep_log": "docs/logs/fmax_sweep.log",
     "target_clk_sys_mhz": 100.0,
     "target_clk_sys_ns": 10.0,
     "target_clk_slow_mhz": 41.67,

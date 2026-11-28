@@ -1,33 +1,20 @@
-# AMBA-Fabric: AXI4-Lite Interconnect + APB Peripheral Subsystem with a Reusable pyuvm Verification Environment
-
-**Project type:** Original design + verification project (100% simulation/open-source, zero hardware cost)
-**Target roles:** RTL Design / Design Verification fresher and entry-level roles
-**Host machine:** HP 15, Ryzen 5 5500U, 8 GB RAM, Ubuntu
-**One-line pitch:** *"I designed a small AMBA SoC fabric and then verified it the way a DV team would: plan, constrained-random pyuvm environment, functional coverage closure, formal proofs, CDC checks, mutation-tested testbench, CI, and synthesis/STA on SKY130."*
+# AMBA-Fabric: AXI4-Lite Interconnect + APB Peripheral Subsystem
 
 ---
 
-## 0. How to use this document
+## 0. Scope
 
-This is the single source of truth for the project. It contains:
+This document defines the architecture, memory map, register set, verification plan, formal checks, mutation testing, synthesis/STA setup, and repository layout for `amba-fabric`.
 
-1. What the project is and why it is worth building (Sections 1–3)
-2. Tools and installation (Section 4)
-3. Complete architecture, address map, registers and RTL behaviour (Sections 5–7)
-4. The verification strategy, test plan, coverage model, assertions, formal and mutation testing (Sections 8–12)
-5. Synthesis/STA, CI, repository layout (Sections 13–15)
-6. A phased schedule with checklists (Section 16)
-7. Deliverables, resume bullets, interview prep, risks, definition of done (Sections 17–21)
-
-Feature priority tags: **P0** = must have, **P1** = should have, **P2** = stretch.
+Feature priority tags: **P0** = core, **P1** = secondary, **P2** = optional stretch.
 
 ---
 
 ## 1. Project overview
 
-### 1.1 What is being built
+### 1.1 What is built
 
-A small but complete **bus fabric subsystem** built around the two most commonly asked-about AMBA protocols:
+A small bus fabric subsystem built around two AMBA protocols:
 
 - An **AXI4-Lite 2-master × 4-slave crossbar** (address decode, per-slave round-robin arbitration, default error slave)
 - An **AXI4-Lite → APB4 bridge** feeding three APB peripherals (**UART, Timer, GPIO**)
@@ -35,45 +22,34 @@ A small but complete **bus fabric subsystem** built around the two most commonly
 - An **AXI4-Lite CSR block** (RO, RW, W1C register types and interrupt aggregation)
 - A **clock-domain-crossing (CDC) bridge** to a second, asynchronous clock domain using Gray-pointer asynchronous FIFOs
 
-The second half of the project, which carries most of the weight for hiring, is **how it is verified**:
+Verification uses:
 
-- A **pyuvm** (UVM methodology in Python on top of cocotb) environment: agents, drivers, monitors, sequencers, scoreboards, register model, sequences
-- **Functional coverage** with defined bins and crosses, closed to 100% (with documented waivers)
+- A **pyuvm** environment on top of cocotb: master agents, scoreboard, register/memory reference models, and directed/random sequences
+- **Functional coverage** (`cocotb-coverage`) sampled by passive monitors (with documented waivers)
 - **Code coverage** with Verilator
-- **Formal verification** with SymbiYosys (BMC + k-induction) for protocol checkers, arbiter, FIFO, bridge
-- **CDC verification** (simulation across clock ratios and phases, plus formal on the FIFO)
-- **Mutation testing** with Yosys `mutate` to *measure the quality of the testbench itself*
+- **Formal verification** with SymbiYosys (BMC + k-induction + PDR) for protocol checkers, arbiter, FIFO, bridge, and crossbar
+- **CDC verification** (simulation across clock ratios and phases, plus multiclock formal checks)
+- **Mutation testing** with Yosys `mutate` and equivalence checking
 - **CI** on GitHub Actions
-- **Synthesis + STA** on SKY130 with Yosys + OpenSTA, including an asynchronous clock-group constraint
+- **Synthesis + STA** on SKY130 with Yosys + OpenSTA, including asynchronous clock-group constraints
 
-### 1.2 Why this project (what it fixes on the resume)
-
-| Gap in current resume | How this project fixes it |
-|---|---|
-| No UVM-style environment | pyuvm agents/scoreboard/sequences/coverage |
-| No memory-mapped bus protocols (APB/AXI4-Lite) | Full AXI4-Lite crossbar + APB bridge |
-| No CDC | Async FIFO bridge, two clock domains, ratio sweeps, formal |
-| No formal | SymbiYosys proofs on 4+ modules |
-| Results not quantified | Coverage %, assertion counts, mutation score, Fmax, area |
-| No CI | GitHub Actions regression with coverage artifacts |
-
-### 1.3 Goals
+### 1.2 Goals
 
 - G1. Working, parameterized RTL for every block in Section 5.
 - G2. A written verification plan (`docs/vplan.md`) mapping every feature to tests, coverage and checks.
-- G3. 100% of defined functional coverage bins hit (waivers documented) and a reported code coverage number.
-- G4. Formal proofs (no counterexamples) for the property sets in Section 11.
-- G5. A measured mutation score with an analysis of surviving mutants and test improvements.
-- G6. Synthesis + STA report on SKY130 at a stated clock target.
-- G7. A public GitHub repo with a clear README, waveform screenshots, results table and CI badge.
+- G3. 100% of reachable functional coverage bins hit (waivers documented) and code coverage reported.
+- G4. Formal checks passing with all cover traces reachable (`docs/limitations.md` documents bounded suites).
+- G5. A measured mutation score with survivor equivalence analysis.
+- G6. Synthesis + STA report on SKY130 at a 100 MHz `clk_sys` / 41.67 MHz `clk_slow` target.
+- G7. Clean repository with reproducible scripts, results tables, and CI.
 
-### 1.4 Non-goals (explicitly out of scope)
+### 1.3 Non-goals (explicitly out of scope)
 
-- No FPGA, no board, no hardware of any kind
+- No FPGA or board bring-up (simulation and pre-layout synthesis/STA only)
 - No AXI4 full (bursts, IDs, outstanding, out-of-order), AXI4-Lite only
-- No commercial tools, no SystemVerilog class-based UVM (not runnable on open-source simulators; pyuvm is used instead)
-- No full P&R requirement (optional stretch; see Section 13)
-- No CPU in the base project (optional stretch: attach your RISC-V core from Project 1 as a master)
+- No commercial tools or SystemVerilog class-based UVM (`pyuvm` is used instead)
+- No full P&R (`S-03`) or gate-level sim (`S-02`)
+- No CPU master (`X-01`) or multi-outstanding AXI4 (`X-02`)
 
 ---
 
@@ -518,7 +494,7 @@ Every test also has a **watchdog timeout** (e.g. 2000 cycles per transaction) so
 | CD-04 | `SLOW_COUNTER` reads increase at `clk_slow` rate | Proves real second domain |
 | CD-05 | Read/write interleave to slow regs from both masters | Correct |
 
-### 9.2 Closure criteria
+### 9.2 Exit criteria
 - All tests pass with ≥ 20 different random seeds.
 - Functional coverage 100% of defined bins (waivers listed with justification).
 - Code coverage (line/toggle) reported; unexplained holes investigated and either covered or waived.
@@ -674,12 +650,22 @@ Cell count, area (µm²), flop count, WNS/TNS at the target period, achieved Fma
 
 ```
 amba-fabric/
-├── README.md                    # overview, diagram, how to run, results table, CI badge
+├── README.md                    # overview, block diagram, results, quick start
 ├── docs/
-│   ├── spec.md                  # this document (trimmed)
-│   ├── vplan.md                 # verification plan: feature → test → coverage → check
+│   ├── spec.md                  # design and verification specification
+│   ├── interfaces.md            # module ports and register map
+│   ├── decisions.md             # design decisions
+│   ├── vplan.md                 # verification plan: feature -> test -> coverage -> check
 │   ├── results.md               # coverage tables, formal summary, mutation score, PPA
-│   └── img/                     # waveforms, block diagram, coverage screenshots
+│   ├── bugs.md                  # bug log
+│   ├── limitations.md           # bounded formal and pre-layout STA limits
+│   ├── coverage_waivers.md      # functional coverage waivers
+│   ├── mutation_report.md       # 240-mutant and equivalence report
+│   ├── HOW_TO_RUN.md            # full command reference
+│   ├── metrics.json             # generated metrics data
+│   ├── test_map.csv             # spec ID to test mapping
+│   ├── img/                     # contention waveform
+│   └── logs/                    # archived tool logs
 ├── rtl/
 │   ├── common/    rst_sync.v  sync_fifo.v  async_fifo.v  rr_arbiter.v
 │   ├── axil/      axil_decoder.v  axil_xbar.v  axil_default_slave.v  axil_ram.v  axil_csr.v
@@ -688,167 +674,34 @@ amba-fabric/
 │   └── amba_fabric_top.v
 ├── tb/
 │   ├── unit/                    # cocotb L0 tests
-│   ├── pyuvm/
-│   │   ├── agents/              # axil_master, axil_slave, apb_responder, uart, gpio, clk_rst
-│   │   ├── env/                 # env, scoreboard, coverage collector, protocol monitor
-│   │   ├── sequences/           # directed + random sequences
-│   │   └── tests/               # test classes (XB-*, BR-*, UA-*, ...)
+│   ├── block/                   # cocotb L1 tests
+│   ├── pyuvm/                   # agents, env, monitors, func_cov, sequences, tests
 │   └── models/                  # addr_map, ram_model, reg_model, peripheral models
 ├── formal/                      # *_props.v checkers and *.sby files
-├── mutation/                    # run_mutants.py, mutant lists, reports
-├── synth/                       # synth.ys, amba_fabric.sdc, sta.tcl, results/
-├── scripts/                     # merge_cov.py, run_all_formal.sh, report generators
+├── mutation/                    # run_mutants.py, mutant_list_240.json, check_equiv.py, sanity/
+├── synth/                       # synth.ys, amba_fabric.sdc, sta.tcl, fmax_sweep.py
+├── scripts/                     # env.sh, regression, coverage merge, formal, doc/lint scripts
 ├── Makefile
 ├── requirements.txt
 └── .github/workflows/ci.yml
 ```
 
-**Makefile targets:** `lint`, `unit`, `regress`, `regress-verilator`, `cov-report`, `formal`, `mutation`, `mutation-sample`, `synth`, `sta`, `clean`.
+**Makefile targets:** `lint`, `unit`, `block`, `regress`, `regress-verilator`, `cov-report`, `formal`, `sanity`, `mutation`, `mutation-sample`, `synth`, `sta`, `clean`.
 
 ---
 
-## 16. Phased schedule (about 6 weeks at 10–15 hours/week)
+## 16. References
 
-Rule: **write the unit test the same day you write the module.** Do not leave verification to the end.
-
-### Phase 0: Setup (2–3 days)
-- [ ] Install toolchain (Section 4), confirm `iverilog`, `verilator`, `yosys`, `sby`, `sta`
-- [ ] Hello-world cocotb test + hello-world pyuvm test running together; pin versions
-- [ ] Create repo skeleton and Makefile
-
-### Phase 1: Common blocks + AXI-Lite basics (Week 1)
-- [ ] `rr_arbiter`, `sync_fifo`, `async_fifo`, `rst_sync` + L0 tests
-- [ ] First formal proofs on `rr_arbiter` and `async_fifo`
-- [ ] `axil_ram`, `axil_csr`, `axil_default_slave` + simple cocotb read/write driver
-- [ ] **Milestone:** write/read RAM and CSR through a single master directly
-
-### Phase 2: Crossbar and APB bridge (Week 2)
-- [ ] `axil_decoder`, `axil_xbar`
-- [ ] `axil2apb_bridge`, `apb_decoder`, a minimal APB register slave
-- [ ] Directed tests XB-01…XB-08, BR-01…BR-03
-- [ ] Formal on xbar routing and bridge APB protocol
-- [ ] **Milestone:** both masters reach all slaves; waveforms of contention captured
-
-### Phase 3: Peripherals and CDC (Week 3)
-- [ ] `apb_uart`, `apb_timer`, `apb_gpio`, IRQ aggregation
-- [ ] `axil_cdc_bridge`, `slow_regs`, `amba_fabric_top`
-- [ ] Directed tests UA/TM/GP/CS/CD basics
-- [ ] **Milestone:** full top-level connectivity test passes
-
-### Phase 4: pyuvm environment (Weeks 3–4)
-- [ ] Agents (master, slave responder, APB responder, UART, GPIO, clk/reset)
-- [ ] Protocol monitor, scoreboard + reference models
-- [ ] Sequences: directed + constrained-random, seed management, watchdogs
-- [ ] **Milestone:** XB-13 random stress passes with zero mismatches
-
-### Phase 5: Coverage + formal closure (Week 5)
-- [ ] Implement all covergroups, run multi-seed regressions, merge coverage
-- [ ] Add tests/constraints for uncovered bins until 100% (document waivers)
-- [ ] Verilator code coverage report; investigate holes
-- [ ] Complete all `.sby` property sets; record proven-property counts
-- [ ] **Milestone:** coverage and formal tables filled in `docs/results.md`
-
-### Phase 6: Mutation, synthesis, CI (Week 6)
-- [ ] Mutation flow, score, survivor triage, new tests, re-score
-- [ ] Yosys synthesis + OpenSTA, Fmax sweep, report
-- [ ] GitHub Actions CI + badge
-
-### Phase 7: Polish (a few days)
-- [ ] README with diagram, quick-start (`make regress` in one command), waveform screenshots, results table
-- [ ] `vplan.md` and `results.md` finalized
-- [ ] Record a 2–3 minute screen capture or add annotated screenshots
-- [ ] Resume bullets and interview prep (Sections 18–19)
-
----
-
-## 17. Deliverables and metrics to showcase
-
-Fill this table in with your **real measured numbers** (do not publish placeholders):
-
-| Metric | Result |
-|---|---|
-| RTL modules / lines of RTL | |
-| Tests (directed / random) | |
-| Random transactions executed (total, across seeds) | |
-| Seeds passed | |
-| Functional coverage (bins hit / total) | |
-| Code coverage (line / toggle) | |
-| Formal properties proven / BMC depth / k-induction | |
-| CDC clock ratios and phases swept | |
-| Mutants generated / killed / equivalent / score (before → after) | |
-| Bugs found and fixed (list the 3 best with root cause) | |
-| Crossbar added latency (cycles) | |
-| Synthesis: cells / flops / area (µm²) | |
-| STA: WNS/TNS at 10 ns, achieved Fmax | |
-| CI status | |
-
-**Bugs found log:** keep `docs/bugs.md` with every real bug (symptom, how it was found: scoreboard / protocol monitor / formal / mutation, root cause, fix). Real bug stories are the most convincing interview material, and a design this size will realistically hit several (W-before-AW handling, lock release timing, FIFO pointer edge cases, reset recovery).
-
----
-
-## 18. Resume bullets (templates: replace brackets with real results)
-
-**Title line:** *AMBA AXI4-Lite/APB Fabric with pyuvm Verification Environment | SystemVerilog, Python, cocotb, pyuvm, SymbiYosys, Yosys, OpenSTA*
-
-- Designed a parameterized AXI4-Lite 2×4 crossbar with round-robin arbitration, default-error slave, AXI-to-APB bridge, and UART/Timer/GPIO peripherals plus an async-FIFO CDC bridge across two clock domains.
-- Built a pyuvm environment (agents, protocol monitor, reference-model scoreboard) with constrained-random sequences; closed [100]% of [N] functional coverage bins and [X]% line coverage across [N] seeds / [N] random transactions.
-- Proved [N] protocol, arbiter, bridge, and FIFO-integrity properties with SymbiYosys (BMC + k-induction); found [N] bugs through formal/random testing.
-- Measured testbench quality with Yosys-based mutation testing: raised mutation score from [X]% to [Y]% after closing test gaps; automated regression in GitHub Actions.
-- Synthesized on SKY130 with Yosys/OpenSTA: [N] cells, [X] µm², timing met at [X] MHz with asynchronous clock-group constraints.
-
----
-
-## 19. Interview preparation (be able to answer these cold)
-
-1. Walk me through an AXI4-Lite write. Which channels are independent? Why can AW and W arrive in either order?
-2. What does your crossbar do if a master sends W before AW? Why is stalling `WREADY` legal?
-3. How does your arbiter avoid starvation? How do you prove it?
-4. Why Gray-code pointers? Why 2 flops? What can go wrong with multi-bit CDC?
-5. How did you constrain the Gray pointer paths in STA, and why are they false paths / max-delay paths?
-6. Why pyuvm instead of SystemVerilog UVM, and how do the concepts map (agent, driver, monitor, sequencer, scoreboard, factory/config DB)?
-7. What is the difference between code coverage and functional coverage, and why is 100% of either not proof of correctness?
-8. What did mutation testing teach you about your own testbench? Give a survivor example.
-9. What did formal catch that simulation did not (or the reverse)?
-10. Name your best bug: how was it found and what was the root cause?
-11. How would you extend this to multiple outstanding transactions or AXI4 full?
-
----
-
-## 20. Risks and mitigations
-
-| Risk | Mitigation |
-|---|---|
-| pyuvm/cocotb/Verilator version incompatibility | Use Icarus as the primary simulator, Verilator for coverage; pin versions early (Phase 0) |
-| Python-based simulation is slow for huge random runs | Keep random runs ≤ tens of thousands of transactions per test; parallelize seeds across 4–6 threads; use Verilator for long runs |
-| Mutation runs too long | Fast regression subset per mutant, run overnight, cap at 200–300 mutants |
-| Formal engine blow-up | Prove modules separately, small data widths for formal builds (parameter `DATA_WIDTH=8` in formal config), abstract the RAM |
-| SVA support limits in open-source tools | Use immediate-assertion style with `f_past_valid`; keep property count manageable |
-| RAM as flops bloats synthesis | `RAM_DEPTH=64` for synthesis or blackbox |
-| Scope creep | Ship P0 first; P1/P2 only after the P0 checklist is complete |
-| Overselling on resume | Report only numbers you measured; state honestly that it is pyuvm (UVM methodology), not SystemVerilog class UVM |
-
----
-
-## 21. Definition of Done
-
-- [ ] All P0 features implemented and passing their tests (Section 9)
-- [ ] ≥ 20 seeds pass on the full regression with both simulators (or documented reason)
-- [ ] Functional coverage 100% of defined bins (waivers documented); code coverage report generated
-- [ ] All formal tasks pass; cover traces reachable
-- [ ] Mutation score computed with survivor analysis; at least 2 test improvements documented
-- [ ] Synthesis + STA reports produced; Fmax stated
-- [ ] CI green with badge
-- [ ] `README.md`, `vplan.md`, `results.md`, `bugs.md` complete with real numbers and waveform screenshots
-- [ ] Resume bullets updated with measured results; repo link on resume
-
----
-
-## 22. References and learning resources
-
-- **ARM AMBA AXI and ACE Protocol Specification** (AXI4-Lite section) and **AMBA APB Protocol Specification**: free to download from Arm (registration required)
-- **Clifford Cummings, "Simulation and Synthesis Techniques for Asynchronous FIFO Design"** (SNUG): the reference async FIFO design
-- **ZipCPU blog** (zipcpu.com): practical formal verification of AXI-Lite and other bus designs with SymbiYosys
+- **ARM AMBA AXI and ACE Protocol Specification** (AXI4-Lite section) and **AMBA APB Protocol Specification**
+- **Clifford Cummings, "Simulation and Synthesis Techniques for Asynchronous FIFO Design"** (SNUG)
+- **ZipCPU blog** (zipcpu.com): formal verification of AXI-Lite interfaces with SymbiYosys
 - **SymbiYosys documentation** (yosyshq.readthedocs.io): `.sby` syntax, multiclock, k-induction, cover
-- **cocotb docs** (docs.cocotb.org), **pyuvm** (GitHub: pyuvm/pyuvm), **cocotb-coverage** docs
+- **cocotb** (docs.cocotb.org), **pyuvm** (github.com/pyuvm/pyuvm), **cocotb-coverage**
 - **Yosys manual**: `help mutate`, `synth`, `abc`, `stat`
-- **OpenSTA documentation**: Tcl commands for `report_checks`, `set_clock_groups`, `read_sdc`
+- **OpenSTA documentation**: `report_checks`, `set_clock_groups`, `read_sdc`
+
+---
+
+## 17. Measured Results
+
+Measured metrics, coverage tables, formal status, mutation scores, synthesis/STA numbers, and bug records are maintained in [`docs/results.md`](results.md), [`docs/metrics.json`](metrics.json), [`docs/mutation_report.md`](mutation_report.md), and [`docs/bugs.md`](bugs.md).
