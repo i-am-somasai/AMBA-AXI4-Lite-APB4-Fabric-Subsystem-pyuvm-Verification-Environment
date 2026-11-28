@@ -313,7 +313,7 @@ def update_vplan(rows):
     content = re.sub(r"/home/[^/]+/", "", content)
 
     vplan_path.write_text(content, encoding="utf-8")
-    print(f"Updated Section 3 of {clean_path(vplan_path)} successfully.")
+    print(f"Updated Section 3 of {clean_path(vplan_path)}.")
 
 
 if __name__ == "__main__":

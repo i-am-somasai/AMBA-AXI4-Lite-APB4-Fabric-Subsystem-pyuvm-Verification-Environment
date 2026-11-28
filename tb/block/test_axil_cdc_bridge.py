@@ -219,7 +219,7 @@ async def test_cd04_free_running_counter(dut):
     val_stopped_2, _ = await tb.axil.read(addr=0x08)
 
     assert val_stopped_1 == val_stopped_2, f"Counter kept running while disabled: {val_stopped_1} vs {val_stopped_2}"
-    dut._log.info(f"Counter successfully paused at {val_stopped_1}")
+    dut._log.info(f"Counter paused at {val_stopped_1}")
 
     # Re-enable counter via SLOW_CTRL (0x0C): bit 0 = 1
     await tb.axil.write(addr=0x0C, data=0x01, strb=0xF)

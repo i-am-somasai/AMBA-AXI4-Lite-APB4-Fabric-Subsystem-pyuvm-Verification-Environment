@@ -82,7 +82,7 @@ async def test_br01_single_rw_zero_wait(dut):
     assert rresp == 0, f"Expected OKAY (0), got {rresp}"
     assert data == 0xDEADBEEF, f"Expected 0xDEADBEEF, got {hex(data)}"
 
-    # Comprehensive pattern check (all-ones, walking-1s, complement pattern to catch bit-stuck mutants)
+    # Data pattern check (all-ones, walking-1s, complement pattern to catch stuck bits)
     test_patterns = [
         (0x40000014, 0xFFFFFFFF, 0xF),
         (0x40000018, 0xAAAAAAAA, 0xF),

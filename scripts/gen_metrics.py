@@ -130,8 +130,8 @@ def parse_test_map():
 
 def parse_stress_regressions():
     """Parse 20-seed Verilator and Icarus XB-13 stress logs."""
-    verilator_log = PROJ_DIR / "docs" / "logs" / "phase_c_cov_report.log"
-    icarus_log = PROJ_DIR / "docs" / "logs" / "phase_a_regress_20seeds.log"
+    verilator_log = PROJ_DIR / "docs" / "logs" / "verilator_20seeds.log"
+    icarus_log = PROJ_DIR / "docs" / "logs" / "regression_20seeds.log"
 
     def _parse(log_path):
         txt = log_path.read_text(encoding="utf-8")
@@ -423,7 +423,7 @@ def parse_bugs():
 
 
 def parse_synthesis():
-    p = PROJ_DIR / "docs" / "logs" / "phase_e_synth.log"
+    p = PROJ_DIR / "docs" / "logs" / "synth.log"
     txt = p.read_text(encoding="utf-8")
     stats_idx = txt.rfind("Printing statistics.")
     block = txt[stats_idx:]
@@ -452,8 +452,8 @@ def parse_synthesis():
 
 
 def parse_sta():
-    sweep_log = PROJ_DIR / "docs" / "logs" / "phase_e_fmax_sweep.log"
-    sta_log = PROJ_DIR / "docs" / "logs" / "phase_e_sta.log"
+    sweep_log = PROJ_DIR / "docs" / "logs" / "fmax_sweep.log"
+    sta_log = PROJ_DIR / "docs" / "logs" / "sta.log"
     txt = sweep_log.read_text(encoding="utf-8")
 
     def _f(pat):
@@ -547,7 +547,7 @@ def parse_ci_status():
     return {
         "status": "NOT VERIFIED",
         "run_url": None,
-        "note": "Pending Phase G GitHub Actions push and remote verification",
+        "note": "Pending GitHub Actions push and verification",
     }
 
 

@@ -1,4 +1,4 @@
-# Top-level pyuvm test runner for Phase 4 verification
+# Top-level pyuvm test runner
 SIM ?= icarus
 PROJ_DIR ?= $(abspath ../..)
 BUILD_DIR ?= $(PROJ_DIR)/build
@@ -38,7 +38,7 @@ endif
 
 all: test_directed stress_regression
 	@echo "====================================================="
-	@echo "All pyuvm directed and stress tests passed successfully."
+	@echo "All pyuvm directed and stress tests passed."
 	@echo "====================================================="
 
 regress: all

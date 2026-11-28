@@ -33,7 +33,7 @@ ALL_RTL_SOURCES = $(PROJ_DIR)/rtl/common/rst_sync.v \
 
 all: $(BLOCK_TESTS)
 	@echo "====================================================="
-	@echo "All Phase 3 block and top tests executed successfully (SIM=$(SIM))."
+	@echo "All L1 block and top tests passed (SIM=$(SIM))."
 	@echo "====================================================="
 
 test_axil2apb_bridge:

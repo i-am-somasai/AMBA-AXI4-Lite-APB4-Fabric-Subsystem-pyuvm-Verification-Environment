@@ -1,4 +1,4 @@
-// Hello world test module for Phase 0 smoke test
+// Simple counter module for the cocotb + pyuvm smoke test
 `timescale 1ns/1ps
 
 module hello_world (

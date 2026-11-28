@@ -5,7 +5,7 @@ scripts/check_docs_consistency.py
 Verifies:
 1. All <!-- BEGIN:metrics:* --> blocks in README.md, docs/results.md, docs/vplan.md
    match the freshly rendered output from docs/metrics.json with zero diff.
-2. Zero stale placeholders or debunked audit numbers remain in generated docs.
+2. Zero stale placeholders or outdated numbers remain in generated docs.
 3. Zero broken local markdown links exist across README.md and docs/*.md.
 4. Zero personal /home/<user>/ paths appear in scripts/, README.md, or docs/*.md.
 """
@@ -92,7 +92,7 @@ def main():
                 line_no = current[:m.start()].count("\n") + 1
                 errors.append(f"{rel_path}:{line_no}: forbidden stale string '{m.group(0)}'")
 
-        # Check bug count mentions outside FIX_REPORT history match metrics.json
+        # Check bug count mentions match metrics.json
         bugs_total = metrics["bugs"]["total"]
         for bm in re.finditer(r"\b(\d+)\s+bugs\b", current, flags=re.I):
             if int(bm.group(1)) != bugs_total:

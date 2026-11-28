@@ -101,16 +101,11 @@ def render_all_blocks(m):
     ])
 
     readme_badges = (
-        f"[![AMBA Fabric CI](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml/badge.svg?branch=release-prep)]"
+        f"[![AMBA Fabric CI](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml/badge.svg?branch={ci.get('branch', 'main')})]"
         f"(https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml)\n"
-        f"[![CI Verification](https://img.shields.io/badge/CI%20Remote-{ci_badge_label}-{ci_badge_color}.svg)]"
+        f"[![CI Status](https://img.shields.io/badge/CI-{ci_badge_label}-{ci_badge_color}.svg)]"
         f"({ci_link})\n"
-        f"[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n"
-        f"[![Toolchain](https://img.shields.io/badge/Toolchain-OSS%20CAD%20Suite-brightgreen.svg)](https://github.com/YosysHQ/oss-cad-suite-build)\n"
-        f"[![Technology](https://img.shields.io/badge/PDK-SKY130%20HD-orange.svg)](https://github.com/google/skywater-pdk)\n"
-        f"[![Verification](https://img.shields.io/badge/Methodology-pyuvm%20%28UVM%20in%20Python%29-blueviolet.svg)](https://github.com/pyuvm/pyuvm)\n"
-        f"[![Functional Coverage](https://img.shields.io/badge/Functional%20Coverage-{fc['covered_bins']}%2F{fc['reachable_bins']}%20%28{fc['coverage_pct']:.2f}%25%29-brightgreen.svg)](docs/logs/func_cov.log)\n"
-        f"[![Formal Proofs](https://img.shields.io/badge/Formal%20Suites-{fm['passed_suites']}%2F{fm['total_suites']}%20PASS-brightgreen.svg)](docs/logs/formal_suite.log)"
+        f"[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)"
     )
 
     readme_metrics_table = "\n".join([
@@ -118,7 +113,7 @@ def render_all_blocks(m):
         "|---|---|---|---|",
         f"| **RTL Modules / Lines of RTL** | **{rtl['module_count']} modules / {rtl['total_lines']:,} lines** (non-blank, non-comment) | Section 17 | [`docs/metrics.json`](docs/metrics.json) |",
         f"| **Test Definitions / XML Runs / Spec Map** | **{tests['unique_defs_total']} Python tests / {tests['xml_testcases_executed']} XML runs ({tests['xml_testcases_passed']} PASS, {tests['xml_testcases_failed']} FAIL) / {tests['spec_tests_passed']}/{tests['spec_tests_total']} Spec IDs** | Section 9 | [`docs/test_map.csv`](docs/test_map.csv), [`docs/vplan.md`](docs/vplan.md) |",
-        f"| **Random Transactions Executed** | **{reg['verilator']['transactions']:,} transactions** ({reg['verilator']['seed_count']} Verilator seeds `1..20` × 10,000 txns, {reg['verilator']['mismatches']} mismatches; plus {reg['icarus']['seed_count']} Icarus seeds `601..620` = {reg['icarus']['transactions']:,} txns) | Section 9.1 (XB-13) | [`docs/logs/phase_c_cov_report.log`](docs/logs/phase_c_cov_report.log), [`docs/logs/regression_20seeds.log`](docs/logs/regression_20seeds.log) |",
+        f"| **Random Transactions Executed** | **{reg['verilator']['transactions']:,} transactions** ({reg['verilator']['seed_count']} Verilator seeds `1..20` × 10,000 txns, {reg['verilator']['mismatches']} mismatches; plus {reg['icarus']['seed_count']} Icarus seeds `601..620` = {reg['icarus']['transactions']:,} txns) | Section 9.1 (XB-13) | [`docs/logs/verilator_20seeds.log`](docs/logs/verilator_20seeds.log), [`docs/logs/regression_20seeds.log`](docs/logs/regression_20seeds.log) |",
         f"| **Functional Coverage (cocotb-coverage)** | **{fc['coverage_pct']:.2f}% ({fc['covered_bins']}/{fc['reachable_bins']} reachable bins)** across {fc['merged_yaml_files']} merged YAMLs; {fc['waived_bins']} waived illegal/contradictory bins | Section 10 | [`docs/logs/func_cov.log`](docs/logs/func_cov.log), [`docs/coverage_waivers.md`](docs/coverage_waivers.md) |",
         f"| **Code Coverage (Verilator)** | **Line {cc['line']['pct']:.1f}% ({cc['line']['hit']}/{cc['line']['total']}) \\| Branch {cc['branch']['pct']:.1f}% ({cc['branch']['hit']}/{cc['branch']['total']}) \\| Expr {cc['expr']['pct']:.1f}% ({cc['expr']['hit']}/{cc['expr']['total']}) \\| Toggle {cc['toggle']['pct']:.1f}% ({cc['toggle']['hit']}/{cc['toggle']['total']}) \\| FSM State {cc['fsm_state']['pct']:.1f}% ({cc['fsm_state']['hit']}/{cc['fsm_state']['total']})** | Section 10 | [`docs/logs/code_cov_summary.txt`](docs/logs/code_cov_summary.txt) |",
         f"| **Formal Verification (SymbiYosys + Boolector / ABC)** | **{fm['passed_suites']}/{fm['total_suites']} suites PASS** ({prove_kind_cnt} `k-induction (prove)`, {prove_pdr_cnt} `PDR (prove)`, {hybrid_cnt} `k-induction (prove) + BMC depth 20`, {bmc_cnt} `BMC depth 20..30`; {fm['total_covers']} cover traces reached in {fm['total_runtime_s']}s) | Section 11 | [`docs/logs/formal_suite.log`](docs/logs/formal_suite.log) |",
@@ -154,7 +149,7 @@ def render_all_blocks(m):
         f"- **Baseline (before gap tests):** `{mut['baseline']['kill']}/{mut['generated']}` killed (**`{mut['baseline']['score_pct']:.2f}%` raw**), `{mut['baseline']['surv']}` survived, `{mut['baseline']['tmo']}` timeouts, `{mut['baseline']['bld_err']}` build errors.\n"
         f"- **Final (same 240-mutant list):** **`{mut['final']['kill']}/{mut['generated']}` killed (`{mut['final']['score_pct']:.2f}%` raw)**, **`{mut['final']['tmo']}` timeouts**, **`{mut['final']['bld_err']}` build errors**.\n"
         f"- **Unbounded Equivalence & Adjusted Scores:** Of `{mut['final']['surv']}` survivors, **`{mut['equivalent_total']}` are unbounded-proven equivalent or structurally dead** (`{mut['equivalent_formal']}` by Yosys `equiv_induct` / SymbiYosys `prove` `abc pdr` in [`docs/logs/mutation_equiv.log`](docs/logs/mutation_equiv.log) + `{mut['equivalent_signal']}` signal-level dead-wire proofs on `axil_default_slave._unused_inputs`), `{mut['equivalent_bounded_d10']}` remain `bounded-equivalent (depth 10)`, and **`{mut['residual_non_equiv']}` are residual non-equivalent survivors**. **Conservative adjusted score (unbounded/dead only):** **`{mut['adjusted_score_pct']:.2f}%` (`{mut['final']['kill']}/{mut['adjusted_denominator']}`)**; **Adjusted score including bounded-equivalent (depth 10):** **`{mut['adjusted_bounded_score_pct']:.2f}%` (`{mut['final']['kill']}/{mut['adjusted_bounded_denominator']}`)**.\n"
-        f"- **Sanity Gate:** **`{san['killed']}/{san['total']}` KILLED** (`{san['survived']}` survived, `{san['invalid']}` invalid; [`docs/logs/sanity.log`](docs/logs/sanity.log))."
+        f"- **Sanity Check:** **`{san['killed']}/{san['total']}` KILLED** (`{san['survived']}` survived, `{san['invalid']}` invalid; [`docs/logs/sanity.log`](docs/logs/sanity.log))."
     )
 
     readme_synth_sta_summary = (
@@ -179,8 +174,8 @@ def render_all_blocks(m):
 
     # ---------------- docs/results.md blocks ----------------
     results_status_banner = (
-        f"This document records **real, measured results** generated strictly from [`docs/metrics.json`](metrics.json) (no hand-typed constants).\n"
-        f"**Status:** R3 Release-Prep | **CI Status:** **{ci['status']}** ({ci_run_md_docs}, {ci_sha_note}{ci_dur_note}: {ci['note']}). Raw tool logs are archived under [`docs/logs/`](logs/)."
+        f"This document records measured results generated directly from [`docs/metrics.json`](metrics.json).\n"
+        f"**CI Status:** **{ci['status']}** ({ci_run_md_docs}, {ci_sha_note}{ci_dur_note}: {ci['note']}). Tool logs are archived under [`docs/logs/`](logs/)."
     )
 
     results_summary_table = "\n".join([
@@ -188,12 +183,12 @@ def render_all_blocks(m):
         "|---|---|---|---|",
         f"| RTL Modules / Non-Blank Non-Comment Lines | **{rtl['module_count']} modules / {rtl['total_lines']:,} lines** | Section 17 | [`docs/metrics.json`](metrics.json) |",
         f"| Test Definitions / XML Runs / Spec Map | **{tests['unique_defs_total']} defs / {tests['xml_testcases_executed']} XML runs ({tests['xml_testcases_passed']} PASS, {tests['xml_testcases_failed']} FAIL) / {tests['spec_tests_passed']}/{tests['spec_tests_total']} PASS** | Section 9 | [`docs/test_map.csv`](test_map.csv), [`docs/vplan.md`](vplan.md) |",
-        f"| Random Transactions Executed | **{reg['verilator']['transactions']:,}** (Verilator seeds `1..20`, {reg['verilator']['mismatches']} mismatches) + **{reg['icarus']['transactions']:,}** (Icarus seeds `601..620`, {reg['icarus']['mismatches']} mismatches) | Section 9.1 (XB-13) | [`docs/logs/phase_c_cov_report.log`](logs/phase_c_cov_report.log), [`docs/logs/regression_20seeds.log`](logs/regression_20seeds.log) |",
+        f"| Random Transactions Executed | **{reg['verilator']['transactions']:,}** (Verilator seeds `1..20`, {reg['verilator']['mismatches']} mismatches) + **{reg['icarus']['transactions']:,}** (Icarus seeds `601..620`, {reg['icarus']['mismatches']} mismatches) | Section 9.1 (XB-13) | [`docs/logs/verilator_20seeds.log`](logs/verilator_20seeds.log), [`docs/logs/regression_20seeds.log`](logs/regression_20seeds.log) |",
         f"| Functional Coverage | **{fc['coverage_pct']:.2f}% ({fc['covered_bins']}/{fc['reachable_bins']} reachable)**, {fc['waived_bins']} waived, {fc['merged_yaml_files']} merged YAMLs | Section 10 | [`docs/logs/func_cov.log`](logs/func_cov.log), [`docs/coverage_waivers.md`](coverage_waivers.md) |",
         f"| Code Coverage (Verilator) | **Line {cc['line']['pct']:.1f}% \\| Branch {cc['branch']['pct']:.1f}% \\| Expr {cc['expr']['pct']:.1f}% \\| Toggle {cc['toggle']['pct']:.1f}% \\| FSM State {cc['fsm_state']['pct']:.1f}%** | Section 10 | [`docs/logs/code_cov_summary.txt`](logs/code_cov_summary.txt) |",
         f"| Formal Verification (SymbiYosys) | **{fm['passed_suites']}/{fm['total_suites']} suites PASS** ({prove_kind_cnt} `k-induction (prove)`, {prove_pdr_cnt} `PDR (prove)`, {hybrid_cnt} `k-induction (prove) + BMC depth 20`, {bmc_cnt} `BMC depth 20..30`; {fm['total_covers']} covers) | Section 11 | [`docs/logs/formal_suite.log`](logs/formal_suite.log) |",
         f"| CDC Sweeps | **{cdc['ratio_count']} periods ({', '.join(str(x) + ' ns' for x in cdc['slow_periods_ns'])}) × {cdc['phase_count']} phases**; formal depth {cdc['formal_async_fifo_depth']} / {cdc['formal_cdc_bridge_depth']} | Section 9.1 (CD-01) | [`docs/logs/func_cov.log`](logs/func_cov.log) |",
-        f"| Mutation Testing (240 Frozen Mutants) | **Baseline {mut['baseline']['kill']}/{mut['generated']} ({mut['baseline']['score_pct']:.2f}%) → Final {mut['final']['kill']}/{mut['generated']} ({mut['final']['score_pct']:.2f}% raw / {mut['adjusted_score_pct']:.2f}% conservative adj, {mut['adjusted_bounded_score_pct']:.2f}% bounded-incl)**; Sanity Gate: **{san['killed']}/{san['total']} KILLED** | Section 12 | [`docs/mutation_report.md`](mutation_report.md), [`docs/logs/sanity.log`](logs/sanity.log) |",
+        f"| Mutation Testing (240 Frozen Mutants) | **Baseline {mut['baseline']['kill']}/{mut['generated']} ({mut['baseline']['score_pct']:.2f}%) → Final {mut['final']['kill']}/{mut['generated']} ({mut['final']['score_pct']:.2f}% raw / {mut['adjusted_score_pct']:.2f}% conservative adj, {mut['adjusted_bounded_score_pct']:.2f}% bounded-incl)**; Sanity Check: **{san['killed']}/{san['total']} KILLED** | Section 12 | [`docs/mutation_report.md`](mutation_report.md), [`docs/logs/sanity.log`](logs/sanity.log) |",
         f"| Bugs Logged & Reference-Verified | **{bugs['total']} (`{bugs['first_id']}`–`{bugs['last_id']}`)** | Section 6 | [`docs/bugs.md`](bugs.md) |",
         f"| Synthesis (SKY130, `RAM_DEPTH={syn['ram_depth']}`) | **{syn['total_cells']:,} cells / {syn['flops']:,} flops ({syn['ram_flops']:,} RAM) / {syn['chip_area_um2']:,} µm²** | Section 13 | [`docs/logs/synth.log`](logs/synth.log) |",
         f"| STA (100 MHz Target, OpenSTA) | **VIOLATED: WNS {sta['full_wns_ns']:.2f} ns / TNS {sta['full_tns_ns']:.2f} ns / {sta['full_fmax_mhz']:.2f} MHz** (`{sta['datapath_io_fmax_mhz']:.2f} MHz` datapath+I/O ref; `clk_slow` & hold MET) | Section 13 | [`docs/logs/sta.log`](logs/sta.log), [`docs/logs/fmax_sweep.log`](logs/fmax_sweep.log) |",
@@ -260,13 +255,13 @@ def render_all_blocks(m):
     # ---------------- docs/vplan.md blocks ----------------
     vplan_header_status = (
         f"**Version:** 2.2 (Generated from `docs/metrics.json`)  \n"
-        f"**Status:** **COMPLETE ({tests['spec_tests_passed']}/{tests['spec_tests_total']} Spec Tests PASS | {fc['covered_bins']}/{fc['reachable_bins']} Reachable Coverage {fc['coverage_pct']:.2f}% | {fm['passed_suites']}/{fm['total_suites']} Formal Suites PASS | {mut['final']['score_pct']:.2f}% Raw / {mut['adjusted_score_pct']:.2f}% Adj Mutation)**  \n"
-        f"**Author:** AMBA-Fabric DV & Orchestrator Team  \n"
+        f"**Status:** **{tests['spec_tests_passed']}/{tests['spec_tests_total']} Spec Tests PASS | {fc['covered_bins']}/{fc['reachable_bins']} Reachable Coverage ({fc['coverage_pct']:.2f}%) | {fm['passed_suites']}/{fm['total_suites']} Formal Suites PASS | {mut['final']['score_pct']:.2f}% Raw / {mut['adjusted_score_pct']:.2f}% Adj Mutation**  \n"
+        f"**Author:** Soma Sai  \n"
         f"**Scope:** AXI4-Lite 2×4 Crossbar Interconnect, APB4 Subsystem, Peripherals (UART, Timer, GPIO), CDC Asynchronous Bridge, and pyuvm Verification Environment."
     )
 
     vplan_tier_table = "\n".join([
-        "| Level | Scope / DUT | Harness / Environment | Checking Strategy | Closure Gate |",
+        "| Level | Scope / DUT | Harness / Environment | Checking Strategy | Target Criteria |",
         "|---|---|---|---|---|",
         f"| **L0 Unit** | `rst_sync`, `sync_fifo`, `async_fifo`, `rr_arbiter`, `axil_decoder`, `axil_default_slave`, `axil_ram`, `axil_csr` | Directed cocotb ({tests['unique_defs_by_tier']['unit']} unit tests) + SymbiYosys Formal | Immediate assertions, edge cases, formal k-induction & multiclock BMC | **{tests['unique_defs_by_tier']['unit']}/{tests['unique_defs_by_tier']['unit']} PASS**; CS-01..03, CD-02 PASS |",
         f"| **L1 Block** | `axil_xbar`, `axil2apb_bridge`, `axil_cdc_bridge`, APB UART/Timer/GPIO | pyuvm / cocotb responders ({tests['unique_defs_by_tier']['block']} block/top tests) + Protocol Monitors | `AxilProtocolMonitor` stability/handshake rules, APB phase timing, wait states | **XB-01..10, BR-01..06, UA-01..05, TM-01..03, GP-01..03, CD-01/03/04/05 PASS** |",
@@ -316,7 +311,7 @@ def render_all_blocks(m):
     )
 
     vplan_mutation_matrix = (
-        f"Evaluated on frozen deterministic 240-mutant list [`mutation/mutant_list_240.json`](../mutation/mutant_list_240.json) (`30` per module × `8` modules, seed `42`; full analysis in [`docs/mutation_report.md`](mutation_report.md)) plus permanent sanity gate (**{san['killed']}/{san['total']} KILLED**, [`docs/logs/sanity.log`](logs/sanity.log)):\n\n"
+        f"Evaluated on frozen deterministic 240-mutant list [`mutation/mutant_list_240.json`](../mutation/mutant_list_240.json) (`30` per module × `8` modules, seed `42`; full analysis in [`docs/mutation_report.md`](mutation_report.md)) plus sanity mutant check (**{san['killed']}/{san['total']} KILLED**, [`docs/logs/sanity.log`](logs/sanity.log)):\n\n"
         + results_mutation_table
     )
 

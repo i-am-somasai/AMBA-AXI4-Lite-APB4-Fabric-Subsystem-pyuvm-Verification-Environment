@@ -36,12 +36,12 @@ class HelloTest(uvm_test):
         await Timer(1, unit="ns")
 
         assert int(dut.count.value) == 5, f"Expected count=5, got {dut.count.value}"
-        self.logger.info(f"HelloTest: count verified successfully ({int(dut.count.value)})")
+        self.logger.info(f"HelloTest: count={int(dut.count.value)} matched expected 5")
         self.drop_objection()
 
 @cocotb.test()
 async def test_hello_world(dut):
-    """Phase 0 cocotb + pyuvm integration smoke test"""
-    dut._log.info("Starting Phase 0 cocotb + pyuvm smoke test")
+    """Basic cocotb + pyuvm smoke test"""
+    dut._log.info("Starting cocotb + pyuvm smoke test")
     await pyuvm.uvm_root().run_test("HelloTest")
-    dut._log.info("Phase 0 cocotb + pyuvm smoke test PASSED")
+    dut._log.info("cocotb + pyuvm smoke test PASSED")

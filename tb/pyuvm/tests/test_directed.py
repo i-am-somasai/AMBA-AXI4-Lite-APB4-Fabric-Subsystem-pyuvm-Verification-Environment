@@ -292,7 +292,7 @@ TestContention = test_sys_contention
 
 @pyuvm.test()
 class TestCoverageClosure(BaseFabricTest):
-    """Phase 5: Functional coverage closure exercising all Section 10 covergroups."""
+    """Functional coverage test covering all Section 10 covergroups."""
     async def run_phase(self):
         self.raise_objection()
         await self.init_clocks_and_reset()

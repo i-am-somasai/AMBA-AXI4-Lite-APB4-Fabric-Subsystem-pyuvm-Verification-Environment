@@ -1,5 +1,5 @@
 # tb/pyuvm/sequences/coverage_closure_seq.py
-# Comprehensive stimulus sequence exercising Section 10 functional coverage scenarios
+# Stimulus sequence exercising Section 10 functional coverage scenarios
 # NOTE: All coverage sampling is performed passively by bus monitors observing real signals.
 import cocotb
 from cocotb.triggers import RisingEdge, Timer

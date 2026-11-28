@@ -77,7 +77,7 @@ regress:
 	if [ -f "$(PROJ_DIR)/tb/pyuvm/Makefile" ]; then \
 		$(MAKE) -C tb/pyuvm -j$(MAX_JOBS) SIM=$(SIM) SEEDS="$(SEEDS)" regress; \
 	else \
-		echo "pyuvm testbench Makefile will be populated in Phase 2-4."; \
+		echo "pyuvm testbench Makefile not found."; \
 	fi
 
 # pyuvm Regression on Verilator
@@ -99,12 +99,12 @@ formal:
 	if [ -f "$(PROJ_DIR)/scripts/run_all_formal.sh" ]; then \
 		bash $(PROJ_DIR)/scripts/run_all_formal.sh; \
 	else \
-		echo "Formal verification scripts will be populated in Phase 1, 2, 5."; \
+		echo "Formal verification script not found."; \
 	fi
 
-# Sanity mutants gate (count driven by mutation/sanity/run_sanity.py -> docs/metrics.json)
+# Sanity mutant check (count driven by mutation/sanity/run_sanity.py -> docs/metrics.json)
 sanity:
-	@$(ENV_CMD) && echo "=== Running Sanity Gate ===" && \
+	@$(ENV_CMD) && echo "=== Running Sanity Mutants ===" && \
 	mkdir -p $(PROJ_DIR)/docs/logs && \
 	python3 $(PROJ_DIR)/mutation/sanity/run_sanity.py | tee $(PROJ_DIR)/docs/logs/sanity.log
 
@@ -114,7 +114,7 @@ mutation:
 	if [ -f "$(PROJ_DIR)/mutation/run_mutants.py" ]; then \
 		python3 $(PROJ_DIR)/mutation/run_mutants.py --max-mutants 240; \
 	else \
-		echo "Mutation testing runner will be populated in Phase 6."; \
+		echo "Mutation testing runner not found."; \
 	fi
 
 # Mutation testing (sample for CI)
