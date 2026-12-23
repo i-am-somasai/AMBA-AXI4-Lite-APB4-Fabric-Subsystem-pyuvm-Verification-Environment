@@ -3,7 +3,7 @@
 A synthesizable Verilog-2005 AMBA AXI4-Lite 2x4 crossbar and APB4 peripheral subsystem (`amba_fabric_top`) with dual clock domains and an open-source verification environment. It includes cocotb unit and block tests, a `pyuvm` constrained-random scoreboard, passive functional coverage, Verilator code coverage, SymbiYosys formal checks, Yosys mutation testing, and SKY130 synthesis/STA scripts.
 
 <!-- BEGIN:metrics:readme_badges -->
-[![AMBA Fabric CI](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml/badge.svg?branch=cleanup)](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml)
+[![AMBA Fabric CI](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml)
 [![CI Status](https://img.shields.io/badge/CI-PASS-brightgreen.svg)](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/runs/46172975239)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 <!-- END:metrics:readme_badges -->

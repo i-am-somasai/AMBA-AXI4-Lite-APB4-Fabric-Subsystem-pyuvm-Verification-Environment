@@ -101,7 +101,7 @@ def render_all_blocks(m):
     ])
 
     readme_badges = (
-        f"[![AMBA Fabric CI](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml/badge.svg?branch={ci.get('branch', 'main')})]"
+        f"[![AMBA Fabric CI](https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml/badge.svg?branch=main)]"
         f"(https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/workflows/ci.yml)\n"
         f"[![CI Status](https://img.shields.io/badge/CI-{ci_badge_label}-{ci_badge_color}.svg)]"
         f"({ci_link})\n"
