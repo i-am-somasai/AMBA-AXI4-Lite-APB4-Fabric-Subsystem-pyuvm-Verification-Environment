@@ -9,7 +9,7 @@ export TMPDIR := $(BUILD_DIR)/tmp
 
 # Toolchain paths
 OSS_CAD_SUITE ?= $(HOME)/oss-cad-suite
-STA_BIN       ?= /nix/store/q5ycjmn0d9awbcq05c75z2rmgwjgbc9g-opensta/bin/sta
+STA_BIN       ?= $(shell command -v sta 2>/dev/null)
 SKY130_LIB    ?= $(HOME)/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 
 # Environment setup wrapper (safe even if scripts/env.sh is absent in CI)
@@ -133,9 +133,14 @@ synth:
 
 # OpenSTA Static Timing Analysis (Spec Section 13.3)
 sta:
-	@$(ENV_CMD) && set -o pipefail && echo "=== Running OpenSTA Timing Analysis ===" && \
+	@STA_BIN="$(STA_BIN)" && export STA_BIN && $(ENV_CMD) && set -o pipefail && \
+	if [ -z "$$STA_BIN" ] || ! command -v "$$STA_BIN" >/dev/null 2>&1; then \
+		echo "Error: OpenSTA (sta) not found. Install OpenSTA or set STA_BIN=/path/to/sta." >&2; \
+		exit 1; \
+	fi && \
+	echo "=== Running OpenSTA Timing Analysis ===" && \
 	mkdir -p synth/results && \
-	sta -exit $(PROJ_DIR)/synth/sta.tcl | sed "s|$(PROJ_DIR)/||g; s|/home/[^/ ]*/||g" | tee synth/results/sta.log && \
+	"$$STA_BIN" -exit $(PROJ_DIR)/synth/sta.tcl | sed "s|$(PROJ_DIR)/||g; s|/home/[^/ ]*/||g" | tee synth/results/sta.log && \
 	python3 $(PROJ_DIR)/synth/fmax_sweep.py
 
 # Clean build artifacts
