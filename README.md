@@ -8,6 +8,15 @@ A synthesizable Verilog-2005 AMBA AXI4-Lite 2x4 crossbar and APB4 peripheral sub
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 <!-- END:metrics:readme_badges -->
 
+<!-- BEGIN:metrics:readme_headline -->
+- **Tests & Regression:** 96/96 XML runs PASS (40/40 Spec IDs); 200,000 Verilator + 200,000 Icarus random txns (0 mismatches).
+- **Coverage & Formal:** 100.00% functional (267/267 reachable bins); Verilator line 92.4%, branch 91.6%, expr 93.8%, toggle 76.2%, FSM state 100.0%; 10/10 formal suites PASS (84 covers).
+- **Mutation & Bugs:** 219/240 mutants killed (91.25% raw, 98.21% adjusted); 17/17 sanity killed; 24 bugs fixed (15 RTL, 9 TB/formal/tooling).
+- **SKY130 Synth/STA:** 9,237 cells, 138,086.19 µm²; pre-layout `clk_sys` 34.97 MHz (WNS -18.60 ns vs 100 MHz target; datapath+I/O ref 62.89 MHz); `clk_slow` MET (+16.64 ns), hold MET (+0.23 ns).
+<!-- END:metrics:readme_headline -->
+
+![Crossbar contention waveform](docs/img/contention.png)
+
 ## Architecture
 
 The top-level module [`rtl/amba_fabric_top.v`](rtl/amba_fabric_top.v) connects two AXI4-Lite masters to four slave regions through `axil_xbar`, with an internal default slave (`axil_default_slave`) returning `DECERR` on unmapped addresses. Two external clocks (`clk_sys` and `clk_slow`) pass through separate 2-FF reset synchronizers (`rst_sync`), and `axil_cdc_bridge` bridges `S3` transactions into the `clk_slow` register block using Gray-pointer asynchronous FIFOs (`async_fifo`).
@@ -119,8 +128,6 @@ Synthesized for SKY130 HD (`tt_025C_1v80`, `RAM_DEPTH=64` = `2,048` RAM flops) u
 <!-- END:metrics:readme_synth_sta_summary -->
 
 Pre-layout STA misses the 100 MHz `clk_sys` target because `rst_sys_n` drives 958 unbuffered flip-flops prior to physical reset-tree buffering (`S-03` OpenLane is out of scope).
-
-![Crossbar contention waveform](docs/img/contention.png)
 
 ## Bugs Found and What They Taught
 
