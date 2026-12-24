@@ -2,8 +2,8 @@
 
 <!-- BEGIN:metrics:vplan_header_status -->
 **Version:** 2.2 (Generated from `docs/metrics.json`)  
-**Status:** **COMPLETE (40/40 Spec Tests PASS | 267/267 Reachable Coverage 100.00% | 10/10 Formal Suites PASS | 91.25% Raw / 98.21% Adj Mutation)**  
-**Author:** AMBA-Fabric DV & Orchestrator Team  
+**Status:** **40/40 Spec Tests PASS | 267/267 Reachable Coverage (100.00%) | 10/10 Formal Suites PASS | 91.25% Raw / 98.21% Adj Mutation**  
+**Author:** Soma Sai  
 **Scope:** AXI4-Lite 2×4 Crossbar Interconnect, APB4 Subsystem, Peripherals (UART, Timer, GPIO), CDC Asynchronous Bridge, and pyuvm Verification Environment.
 <!-- END:metrics:vplan_header_status -->
 
@@ -11,10 +11,10 @@
 
 ## 1. Verification Strategy & Architecture
 
-The AMBA-Fabric subsystem is verified using a rigorous, three-tier verification hierarchy combining **pyuvm (UVM methodology in Python)**, **SymbiYosys formal verification**, **cocotb-coverage functional coverage closure**, and **Yosys mutation testing**:
+The AMBA-Fabric subsystem uses a three-tier verification setup combining **pyuvm**, **SymbiYosys formal verification**, **cocotb-coverage functional coverage**, and **Yosys mutation testing**:
 
 <!-- BEGIN:metrics:vplan_tier_table -->
-| Level | Scope / DUT | Harness / Environment | Checking Strategy | Closure Gate |
+| Level | Scope / DUT | Harness / Environment | Checking Strategy | Target Criteria |
 |---|---|---|---|---|
 | **L0 Unit** | `rst_sync`, `sync_fifo`, `async_fifo`, `rr_arbiter`, `axil_decoder`, `axil_default_slave`, `axil_ram`, `axil_csr` | Directed cocotb (14 unit tests) + SymbiYosys Formal | Immediate assertions, edge cases, formal k-induction & multiclock BMC | **14/14 PASS**; CS-01..03, CD-02 PASS |
 | **L1 Block** | `axil_xbar`, `axil2apb_bridge`, `axil_cdc_bridge`, APB UART/Timer/GPIO | pyuvm / cocotb responders (38 block/top tests) + Protocol Monitors | `AxilProtocolMonitor` stability/handshake rules, APB phase timing, wait states | **XB-01..10, BR-01..06, UA-01..05, TM-01..03, GP-01..03, CD-01/03/04/05 PASS** |
@@ -52,7 +52,7 @@ The AMBA-Fabric subsystem is verified using a rigorous, three-tier verification 
 | **F-03** | Default Error Slave (DECERR Response) | Section 5.3 | L0, L1, L2 | `test_axil_default_slave.py`, `test_xb04_unmapped_decerr` | `cg_txn.resp` (DECERR) | `formal/axil_props.v` | **PASS** |
 | **F-04** | AXI4-Lite Scratchpad RAM (Byte Enables) | Section 7.1 | L0, L2 | `test_axil_ram.py`, `test_directed.py` (TestByteStrobes) | `cg_wstrb` (16 patterns), `cg_txn` | `formal/axil_ram.sby` (BMC depth 20) | **PASS** |
 | **F-05** | System CSR Block (W1C, IRQ Masking) | Section 7.2 | L0, L2 | `test_axil_csr.py`, `test_directed.py` | `cg_txn`, `cg_wstrb` | `formal/axil_csr.sby` (k-induction) | **PASS** |
-| **F-06** | AXI4-Lite to APB4 Bridge | Section 6.1 | L1, L2 | `test_axil2apb_bridge.py` (BR-01..03), `test_directed.py` | `cg_apb`, `cg_order` | `formal/axil2apb_bridge.sby` (BMC depth 25) | **PASS** |
+| **F-06** | AXI4-Lite to APB4 Bridge | Section 6.1 | L1, L2 | `test_axil2apb_bridge.py` (BR-01..03), `test_directed.py` | `cg_apb`, `cg_order` | `formal/axil2apb_bridge.sby` (PDR prove) | **PASS** |
 | **F-07** | APB Address Decoder & Error Generation | Section 6.2 | L1, L2 | `test_axil2apb_bridge.py`, `test_amba_fabric_top.py` | `cg_apb.wait_cross` | `formal/axil2apb_bridge.sby` | **PASS** |
 | **F-08** | APB UART (8N1, TX/RX FIFOs, Loopback) | Section 7.3.1 | L2 | `test_apb_uart.py` (UA-01..05), `test_amba_fabric_top.py` | `cg_uart` | Peripheral monitor checks | **PASS** |
 | **F-09** | APB Timer (Periodic, One-shot, W1C) | Section 7.3.2 | L2 | `test_apb_timer.py` (TM-01..03) | `cg_txn` | `formal/apb_timer.sby` (k-induction) | **PASS** |
@@ -63,7 +63,7 @@ The AMBA-Fabric subsystem is verified using a rigorous, three-tier verification 
 
 ---
 
-## 3. Comprehensive Test Catalog
+## 3. Test Catalog
 
 <!-- BEGIN:metrics:vplan_test_catalog -->
 ### 3.1 Crossbar & AXI4-Lite Suite (`XB-*`)
@@ -129,7 +129,7 @@ The AMBA-Fabric subsystem is verified using a rigorous, three-tier verification 
 
 ---
 
-## 4. Functional Coverage Closure Matrix
+## 4. Functional Coverage Matrix
 
 <!-- BEGIN:metrics:vplan_func_cov_matrix -->
 All 9 covergroups defined in [`tb/pyuvm/func_cov/fabric_cov.py`](../tb/pyuvm/func_cov/fabric_cov.py) are merged from **24 real simulation YAML databases** (`20` Verilator seeds `1..20`, `test_directed`, `10.3 ns`/`6.0 ns` CDC sweeps, and block-tagged `cg_apb` wait-state runs) achieving **267/267 (100.00%)** with **36** documented waivers in [`docs/coverage_waivers.md`](coverage_waivers.md):
@@ -175,7 +175,7 @@ Executed with `scripts/run_all_formal.sh` (SymbiYosys + Yosys + Boolector / ABC 
 ## 6. Mutation Testing & Testbench Quality Matrix
 
 <!-- BEGIN:metrics:vplan_mutation_matrix -->
-Evaluated on frozen deterministic 240-mutant list [`mutation/mutant_list_240.json`](../mutation/mutant_list_240.json) (`30` per module × `8` modules, seed `42`; full analysis in [`docs/mutation_report.md`](mutation_report.md)) plus permanent sanity gate (**17/17 KILLED**, [`docs/logs/sanity.log`](logs/sanity.log)):
+Evaluated on frozen deterministic 240-mutant list [`mutation/mutant_list_240.json`](../mutation/mutant_list_240.json) (`30` per module × `8` modules, seed `42`; full analysis in [`docs/mutation_report.md`](mutation_report.md)) plus sanity mutant check (**17/17 KILLED**, [`docs/logs/sanity.log`](logs/sanity.log)):
 
 | Module | Gen | Baseline Kill / Score | Final Kill | Final Surv | Tmo | BldErr | Raw Score | Equiv | Adj. Score |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|

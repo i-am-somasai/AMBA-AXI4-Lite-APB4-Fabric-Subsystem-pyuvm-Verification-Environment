@@ -1,10 +1,8 @@
-# AMBA-Fabric Interface Specification & Architectural Contract
+# AMBA-Fabric Interface Specification
 
-**Status:** **FROZEN**  
+**Status:** Stable  
 **Date:** 2026-11-23  
-**Author:** Orchestrator  
-**Authority:** Authoritative contract between Orchestrator, RTL Agent, DV Agent, and Formal/Backend Agent.  
-**Rule:** Any changes to this document after freeze require an explicit entry in `docs/decisions.md` and approval by the Orchestrator.
+**Rule:** Any interface changes must be recorded in `docs/decisions.md`.
 
 ---
 

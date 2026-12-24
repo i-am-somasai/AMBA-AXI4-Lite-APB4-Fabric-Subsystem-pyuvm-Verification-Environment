@@ -63,7 +63,7 @@ async def test_axil_ram_operations(dut):
     rdata, _ = await driver.read(addr_strobe)
     assert rdata == 0xBBCCAA55, f"Expected 0xBBCCAA55, got {rdata:#x}"
 
-    # 3. Comprehensive full-depth memory sweep across all 256 words
+    # 3. Full-depth memory sweep across all 256 words
     # Pass A: Write distinct non-zero walking pattern, read immediately, then test partial WSTRB=0 retention
     for idx in range(256):
         w_addr = 0x5000_0000 + (idx * 4)

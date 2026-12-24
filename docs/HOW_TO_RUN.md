@@ -1,6 +1,6 @@
-# AMBA-Fabric Complete Command & Verification Guide (`docs/HOW_TO_RUN.md`)
+# AMBA-Fabric Command & Verification Guide (`docs/HOW_TO_RUN.md`)
 
-Every command in this guide is copied from [`Makefile`](../Makefile), `tb/*/Makefile`, and `scripts/`, and was verified with its recorded exit status in [`docs/logs/how_to_run_verified.log`](logs/how_to_run_verified.log).
+Every command in this guide is copied from [`Makefile`](../Makefile), `tb/*/Makefile`, and `scripts/`.
 
 ---
 
@@ -66,7 +66,7 @@ make env-check
 | **Expected result** | `Lint CLEAN.` (exit `0`). |
 | **Runtime / Memory** | `~1.0 s` / `< 80 MB` |
 
-Dry-run or individual gates:
+Dry-run or individual checks:
 
 ```bash
 make -n lint
@@ -81,7 +81,7 @@ python3 scripts/check_docs_consistency.py
 
 | Command | Scope | Expected Result | Typical Runtime | Approx. Memory |
 |---|---|---|---|---|
-| `make unit SIM=icarus` | Clean + run all 9 L0 modules (`hello_world`, `rst_sync`, `sync_fifo`, `async_fifo`, `rr_arbiter`, `axil_decoder`, `axil_default_slave`, `axil_ram`, `axil_csr`) | `All L0 unit tests executed successfully (SIM=icarus).` (`14/14` cocotb tests PASS) | `~29 s` | `~60 MB` |
+| `make unit SIM=icarus` | Clean + run all 9 L0 modules (`hello_world`, `rst_sync`, `sync_fifo`, `async_fifo`, `rr_arbiter`, `axil_decoder`, `axil_default_slave`, `axil_ram`, `axil_csr`) | `All L0 unit tests passed (SIM=icarus).` (`14/14` cocotb tests PASS) | `~29 s` | `~60 MB` |
 | `make -C tb/unit test_axil_csr SIM=icarus` | Single L0 module (`test_axil_csr.py`, 4 tests: `CS-01`..`CS-04`) | `TESTS=4 PASS=4 FAIL=0 SKIP=0` | `~2.7 s` | `~50 MB` |
 
 Available unit targets in [`tb/unit/Makefile`](../tb/unit/Makefile):
@@ -93,7 +93,7 @@ Available unit targets in [`tb/unit/Makefile`](../tb/unit/Makefile):
 
 | Command | Scope | Expected Result | Typical Runtime | Approx. Memory |
 |---|---|---|---|---|
-| `make block SIM=icarus` | Clean + run all 7 L1 suites (`axil2apb_bridge`, `axil_xbar`, `apb_timer`, `apb_gpio`, `apb_uart`, `axil_cdc_bridge`, `amba_fabric_top`) | `All Phase 3 block and top tests executed successfully (SIM=icarus).` (`38/38` cocotb tests PASS) | `~29 s` | `~80 MB` |
+| `make block SIM=icarus` | Clean + run all 7 L1 suites (`axil2apb_bridge`, `axil_xbar`, `apb_timer`, `apb_gpio`, `apb_uart`, `axil_cdc_bridge`, `amba_fabric_top`) | `All L1 block and top tests passed (SIM=icarus).` (`38/38` cocotb tests PASS) | `~29 s` | `~80 MB` |
 | `make -C tb/block test_apb_gpio SIM=icarus` | Single block suite (`GP-01`..`GP-03`, 3 tests) | `TESTS=3 PASS=3 FAIL=0 SKIP=0` | `~2.7 s` | `~60 MB` |
 | `make -C tb/block -f Makefile.single TOPLEVEL=apb_gpio MODULE=test_apb_gpio COCOTB_TEST_FILTER=test_gp02_input_sync_latency SIM=icarus` | Single named test via `COCOTB_TEST_FILTER` | `TESTS=1 PASS=1 FAIL=0 SKIP=0` | `~2.5 s` | `~60 MB` |
 
@@ -129,9 +129,9 @@ Available block targets in [`tb/block/Makefile`](../tb/block/Makefile):
 
 | Command | Description | Expected Result | Typical Runtime | Approx. Memory |
 |---|---|---|---|---|
-| `make regress SIM=icarus SEEDS=1` | Directed + CDC sweeps + 1 full `10,000`-txn stress seed (`SEED=1`) | `All pyuvm directed and stress tests passed successfully.` | `~42 s` | `~150 MB` |
+| `make regress SIM=icarus SEEDS=1` | Directed + CDC sweeps + 1 full `10,000`-txn stress seed (`SEED=1`) | `All pyuvm directed and stress tests passed.` | `~42 s` | `~150 MB` |
 | `make -n regress SIM=icarus SEEDS=20` | Plan/dry-run check for full 20-seed Icarus regression (`200,000` txns, `-j4`) | Expands all `stress_seed_1..20` targets, exit `0` | ~3–5 min when executed (`-j4`) | `~400 MB` (4 workers) |
-| `make regress-verilator SEEDS=1` | Compiles Verilator C++ (`-j2` default) and runs directed + 1 stress seed | `All pyuvm directed and stress tests passed successfully.` | `~82 s` | `~600 MB–1 GB` (compile) |
+| `make regress-verilator SEEDS=1` | Compiles Verilator C++ (`-j2` default) and runs directed + 1 stress seed | `All pyuvm directed and stress tests passed.` | `~82 s` | `~600 MB–1 GB` (compile) |
 
 > **Dry-run note on Verilator:** Do not rely on `make -n regress-verilator` on a clean build tree: `cocotb`'s `Makefile.verilator` tries to invoke `make -f Vtop.mk` before `verilator -cc` generates `Vtop.mk` and exits `2`. Run `make regress-verilator SEEDS=1` directly instead.
 
@@ -158,8 +158,8 @@ Available block targets in [`tb/block/Makefile`](../tb/block/Makefile):
 |---|---|
 | **Full command** | `make cov-report` (calls [`scripts/run_regression.sh`](../scripts/run_regression.sh); inspected via `make -n cov-report`) |
 | **What it does** | Cleans `tb/pyuvm` & `tb/block`; compiles & runs `test_directed`, `test_axil2apb_bridge`, and 20 stress seeds (`1..20`, `5,000`/master = `200,000` txns) under Verilator with `VERILATOR_COVERAGE=1`; merges `build/coverage/*.dat` via `verilator_coverage -write`; writes `docs/logs/code_cov_summary.txt` and annotated Verilog under `docs/logs/code_cov/`; runs `scripts/merge_cov.py` to write `docs/logs/func_cov.log`. |
-| **Merge-only command** | `python3 scripts/merge_cov.py docs/logs` |
-| **Expected result** | `merge_cov.py` prints `OVERALL AGGREGATE COVERAGE \| 267 \| 267 \| 100.00%` across 24 archived YAMLs (`20` stress + `3` directed/CDC + `1` block `cg_apb`) and saves `docs/logs/func_cov.log` (`< 0.2 s`). |
+| **Merge-only command** | `python3 scripts/merge_cov.py docs/logs` (requires `docs/logs/cov_*.yaml` from a local `make cov-report` or `make regress` run; raw per-seed YAMLs are gitignored) |
+| **Expected result** | `merge_cov.py` prints `OVERALL AGGREGATE COVERAGE \| 267 \| 267 \| 100.00%` across 24 YAML files (`20` stress + `3` directed/CDC + `1` block `cg_apb`) and saves `docs/logs/func_cov.log` (`< 0.2 s`). |
 | **Runtime / Memory** | Full `make cov-report`: ~8–15 min (depends on core count) / `~1 GB` peak during Verilator `--coverage` build. |
 
 **Output locations:**
@@ -213,7 +213,7 @@ Each `.sby` produces `<module>_prove/`, `<module>_bmc/`, and `<module>_cover/` w
 
 ---
 
-## 10. Sanity Mutants Gate (`make sanity`)
+## 10. Sanity Mutants (`make sanity`)
 
 | Item | Details |
 |---|---|
@@ -285,7 +285,7 @@ Each `.sby` produces `<module>_prove/`, `<module>_bmc/`, and `<module>_cover/` w
 
 ## 14. Continuous Integration (`.github/workflows/ci.yml`)
 
-- **Triggers:** Pushes to `main`, `phase-*`, `remediation-*`, `release-*`; PRs to `main`; manual `workflow_dispatch`.
+- **Triggers:** Pushes to `main`, `cleanup`, `release-*`; PRs to `main`; manual `workflow_dispatch`.
 - **Job `lint-and-verify` steps (`ubuntu-latest`, OSS CAD Suite `2026-11-22`):**
   1. Environment check + `check_no_synthetic_cov.sh` + `check_bug_refs.py` + `check_docs_consistency.py`
   2. `make lint`, `make unit SIM=icarus`, `make block SIM=icarus`
@@ -343,7 +343,7 @@ Each `.sby` produces `<module>_prove/`, `<module>_bmc/`, and `<module>_cover/` w
 |---|---|---:|---:|
 | Setup env & check tools | `source scripts/env.sh && make env-check` | `~0.5 s` | `< 30 MB` |
 | Static checks & RTL lint | `make lint` | `~1.0 s` | `< 80 MB` |
-| Synthetic cov gate only | `./scripts/check_no_synthetic_cov.sh` | `~0.1 s` | `< 20 MB` |
+| Synthetic cov check only | `./scripts/check_no_synthetic_cov.sh` | `~0.1 s` | `< 20 MB` |
 | Bug log cross-check | `python3 scripts/check_bug_refs.py` | `~0.2 s` | `< 30 MB` |
 | Docs vs `metrics.json` check | `python3 scripts/check_docs_consistency.py` | `~0.2 s` | `< 30 MB` |
 | Re-render managed doc blocks | `python3 scripts/gen_docs.py` | `~0.1 s` | `< 30 MB` |
@@ -360,7 +360,7 @@ Each `.sby` produces `<module>_prove/`, `<module>_bmc/`, and `<module>_cover/` w
 | Full coverage + 20-seed Verilator | `make -n cov-report` (run without `-n` for full 20-seed coverage) | ~8–15 min | `~1 GB` |
 | Single formal suite | `(cd formal && sby -f apb_timer.sby)` | `~1.4 s` | `< 100 MB` |
 | All 10 formal suites | `make formal` | `~126 s` | `< 300 MB` |
-| Sanity-mutant gate (17 bugs) | `make sanity` | `~49 s` | `~150 MB` |
+| Sanity mutants (17 bugs) | `make sanity` | `~49 s` | `~150 MB` |
 | Sampled mutation smoke (24) | `make mutation-sample` | `~39 s` | `~400 MB` |
 | Full mutation run (240) | `make -n mutation` (run without `-n` for full 240-mutant sweep) | ~5–8 min | `~800 MB` |
 | Mutant equivalence prover | `python3 mutation/check_equiv.py --output build/results/mutation_equiv_check.log` | `~40 s` | `~300 MB` |

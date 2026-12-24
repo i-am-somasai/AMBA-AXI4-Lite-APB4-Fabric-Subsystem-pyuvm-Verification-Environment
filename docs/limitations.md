@@ -1,6 +1,6 @@
 # Known Formal Verification & Tooling Limitations (`docs/limitations.md`)
 
-This document records the scope boundaries, bounded formal verification limits, and known tool warnings that remain open in the AMBA-Fabric deliverable.
+This document records the scope boundaries, bounded formal verification limits, and known tool warnings.
 
 ---
 

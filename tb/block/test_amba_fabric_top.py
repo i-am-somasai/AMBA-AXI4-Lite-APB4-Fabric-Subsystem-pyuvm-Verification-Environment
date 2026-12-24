@@ -1,5 +1,5 @@
 # tb/block/test_amba_fabric_top.py
-# System Integration and Acceptance Gate tests for amba_fabric_top
+# System integration tests for amba_fabric_top
 # Exercises every register map entry in docs/spec.md and verifies IRQ aggregation to irq_o
 import cocotb
 from cocotb.clock import Clock
@@ -372,7 +372,7 @@ async def test_br05_dual_master_apb_mixed_rw(dut):
     tb = FabricTopTestbench(dut)
     await tb.reset()
 
-    # Initialize APB targets cleanly before concurrent phase
+    # Initialize APB targets before concurrent accesses
     assert await tb.m0.write(0x40001000, 0x0) == 0        # Disable Timer
     assert await tb.m0.write(0x40001004, 0x0000_0100) == 0  # Timer LOAD
     assert await tb.m1.write(0x40002000, 0xFFFF) == 0     # GPIO DIR all output

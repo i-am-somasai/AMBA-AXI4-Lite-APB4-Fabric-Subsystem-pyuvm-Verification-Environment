@@ -1,14 +1,14 @@
 {
   "status": "PASS",
-  "run_id": 45761725094,
-  "branch": "release-prep",
+  "run_id": 46172975239,
+  "branch": "cleanup",
   "event": "push",
   "workflow": "ci.yml",
-  "head_sha": "292e06555af2307be4811ef4d1b61a9629cb6816",
-  "run_url": "https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/runs/45761725094",
+  "head_sha": "9cd95f7f0eae5a45a5fb4d13aa0c0378787e14d5",
+  "run_url": "https://github.com/i-am-somasai/AMBA-AXI4-Lite-APB4-Fabric-Subsystem-pyuvm-Verification-Environment/actions/runs/46172975239",
   "job": "Lint, Unit, Regression, Formal & Mutation",
-  "duration": "3m 50s",
-  "artifact": "verification-logs-and-reports (29455 bytes, sha256:55cb5aa6a94c5a69e2a971ac3c362cc698f477e48667b8222ab2e8ca1b0d8a20)",
+  "duration": "4m 6s",
+  "artifact": "verification-logs-and-reports (sha256:37c01b4de00c8e3116e6f1dc5ca2b6ed89849c9617e33f4be55754772b333354)",
   "annotations": [
     "Non-blocking Node.js 20 deprecation warning for actions/checkout@v4, actions/upload-artifact@v4, and YosysHQ/setup-oss-cad-suite@v3"
   ],

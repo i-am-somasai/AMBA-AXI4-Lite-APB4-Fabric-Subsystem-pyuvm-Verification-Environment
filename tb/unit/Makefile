@@ -17,7 +17,7 @@ UNIT_TESTS = test_hello_world \
 
 all: $(UNIT_TESTS)
 	@echo "====================================================="
-	@echo "All L0 unit tests executed successfully (SIM=$(SIM))."
+	@echo "All L0 unit tests passed (SIM=$(SIM))."
 	@echo "====================================================="
 
 test_hello_world:

@@ -2,7 +2,7 @@ name: AMBA Fabric CI
 
 on:
   push:
-    branches: [ main, 'phase-*', 'remediation-*', 'release-*' ]
+    branches: [ main, cleanup, 'release-*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
           python3 scripts/check_bug_refs.py
           python3 scripts/check_docs_consistency.py
 
-      - name: RTL Lint (Verilator + Policy Gates)
+      - name: RTL Lint and Static Checks
         run: make lint
 
       - name: L0 Unit Tests
@@ -52,7 +52,7 @@ jobs:
       - name: L1/L2 Subsystem Regression (3 seeds)
         run: make regress SIM=icarus SEEDS=3
 
-      - name: Sanity Gate
+      - name: Sanity Mutant Check
         run: python3 mutation/sanity/run_sanity.py
 
       - name: SymbiYosys Formal Verification (10/10 Suites)

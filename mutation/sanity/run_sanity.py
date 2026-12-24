@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 mutation/sanity/run_sanity.py
-Permanent sanity gate (SMUT-01..SMUT-17).
+Targeted sanity mutants (SMUT-01..SMUT-17).
 Every mutant must compile/lint cleanly with iverilog/verilator (otherwise marked
 INVALID, never KILLED) and be KILLED by its target verification test.
 All temporary builds and results stay strictly inside BUILD_DIR/sanity.
@@ -387,7 +387,7 @@ def main():
     survived = 0
 
     total = len(SANITY_MUTANTS)
-    print(f"=== Running {total}-Mutant Sanity Gate ({SANITY_MUTANTS[0]['id']}..{SANITY_MUTANTS[-1]['id']}) ===")
+    print(f"=== Running {total} Sanity Mutants ({SANITY_MUTANTS[0]['id']}..{SANITY_MUTANTS[-1]['id']}) ===")
     for mut in SANITY_MUTANTS:
         status_id, status, detail = run_one_mutant(mut)
         detail_sanitized = detail.replace(PROJ_DIR + "/", "").replace(os.path.expanduser("~"), "~")

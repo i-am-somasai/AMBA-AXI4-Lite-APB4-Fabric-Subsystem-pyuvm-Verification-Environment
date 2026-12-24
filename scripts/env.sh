@@ -8,9 +8,15 @@ if [ -d "$HOME/oss-cad-suite" ]; then
 fi
 
 # OpenSTA
-export STA_BIN="/nix/store/q5ycjmn0d9awbcq05c75z2rmgwjgbc9g-opensta/bin/sta"
+: "${STA_BIN:=$(command -v sta || true)}"
+export STA_BIN
 if [ -f "$STA_BIN" ]; then
-    export PATH="$(dirname "$STA_BIN"):$PATH"
+    _sta_dir="$(dirname "$STA_BIN")"
+    case ":$PATH:" in
+        *":$_sta_dir:"*) ;;
+        *) export PATH="$_sta_dir:$PATH" ;;
+    esac
+    unset _sta_dir
 fi
 
 # SKY130 Liberty
