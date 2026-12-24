@@ -10,8 +10,8 @@ A synthesizable Verilog-2005 AMBA AXI4-Lite 2x4 crossbar and APB4 peripheral sub
 
 <!-- BEGIN:metrics:readme_headline -->
 - **Tests & Regression:** 96/96 XML runs PASS (40/40 Spec IDs); 200,000 Verilator + 200,000 Icarus random txns (0 mismatches).
-- **Coverage & Formal:** 100.00% functional (267/267 reachable bins); Verilator line 92.4%, branch 91.6%, expr 93.8%, toggle 76.2%, FSM state 100.0%; 10/10 formal suites PASS (84 covers).
-- **Mutation & Bugs:** 219/240 mutants killed (91.25% raw, 98.21% adjusted); 17/17 sanity killed; 24 bugs fixed (15 RTL, 9 TB/formal/tooling).
+- **Coverage & Formal:** 100.00% functional (267/267 reachable bins; 36 waived illegal/contradictory bins); Verilator line 92.4%, branch 91.6%, expr 93.8%, toggle 76.2%, FSM state 100.0%; 10/10 formal suites PASS (84 covers).
+- **Mutation & Bugs:** 219/240 mutants killed (91.25% raw, 98.21% conservative adj. 219/223); 17/17 sanity killed; 24 bugs fixed (15 RTL, 9 TB/formal/tooling).
 - **SKY130 Synth/STA:** 9,237 cells, 138,086.19 µm²; pre-layout `clk_sys` 34.97 MHz (WNS -18.60 ns vs 100 MHz target; datapath+I/O ref 62.89 MHz); `clk_slow` MET (+16.64 ns), hold MET (+0.23 ns).
 <!-- END:metrics:readme_headline -->
 
