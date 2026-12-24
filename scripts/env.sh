@@ -11,7 +11,12 @@ fi
 : "${STA_BIN:=$(command -v sta || true)}"
 export STA_BIN
 if [ -f "$STA_BIN" ]; then
-    export PATH="$(dirname "$STA_BIN"):$PATH"
+    _sta_dir="$(dirname "$STA_BIN")"
+    case ":$PATH:" in
+        *":$_sta_dir:"*) ;;
+        *) export PATH="$_sta_dir:$PATH" ;;
+    esac
+    unset _sta_dir
 fi
 
 # SKY130 Liberty
